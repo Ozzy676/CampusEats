@@ -81,7 +81,7 @@ def _describe_label(name, n):
     return name.title() + " (value)"
 
 
-def getPrice(name):
+def get_price(name):
     """Return the item's price, or raise KeyError if the item is not on the menu."""
     return describe_item(name, "price")
 

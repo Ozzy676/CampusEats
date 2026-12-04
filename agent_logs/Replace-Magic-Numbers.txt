@@ -1,0 +1,76 @@
+
+❯ <ide_opened_file>The user opened the file /Users/ozzy/Developer/CampusEats(So
+  ftwareEngineering)/CampusEats/before/ruff.txt in the IDE. This may or may not
+  be related to the current task.</ide_opened_file>
+
+❯ Can you replace magic numbers with named constants (ruff PLR2004)
+
+  Ran 5 shell commands · 1 failed (ctrl+o to expand)
+
+⏺ The repo has 49 PLR2004 hits. campuseats/menu.py is marked # Assigned File and
+  before/ruff.txt is its ruff output, so I'll treat menu.py as the scope and
+  check the baseline before editing.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Baseline: 2 PLR2004 hits in menu.py (lines 56 and 58), and the test suite
+  passes. I'll read the file, then make the edit.
+
+  Read 1 file (ctrl+o to expand)
+
+⏺ Update(campuseats/menu.py)
+  ⎿  Added 5 lines
+      19      "salad": "food",
+      20  }
+      21 
+      22 +# Label thresholds in GBP: above PREMIUM_PRICE_THRESHOLD is "(p
+         +remium)", above                                                
+      23 +# STANDARD_PRICE_THRESHOLD is unlabelled, and anything at or be
+         +low it is "(value)".                                           
+      24 +PREMIUM_PRICE_THRESHOLD = 3                                    
+      25 +STANDARD_PRICE_THRESHOLD = 2                                   
+      26 
+      27 +                                                               
+      28  def describe_item(name, want="price", discount=None):
+      29      # one function doing many unrelated jobs: price, category, 
+          drink check, VAT,
+      30      # and labelling -- dispatched on a string code
+
+⏺ Update(campuseats/menu.py)
+  ⎿  Added 2 lines, removed 2 lines
+      58      elif want == "label":
+      59          if n in MENU:
+      60              p = MENU[n]
+      61 -            if p > 3:                                          
+      61 +            if p > PREMIUM_PRICE_THRESHOLD:                    
+      62                  return name.title() + " (premium)"
+      63 -            elif p > 2:                                        
+      63 +            elif p > STANDARD_PRICE_THRESHOLD:                 
+      64                  return name.title()
+      65              return name.title() + " (value)"
+      66          return "Unknown item"
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ I replaced the two PLR2004 magic numbers in campuseats/menu.py with named
+  constants. I scoped this to menu.py because it's marked # Assigned File and
+  before/ruff.txt is its ruff output. The repo has 47 more PLR2004 hits in other
+  modules and tests, which I left alone.
+
+  - Constants added: PREMIUM_PRICE_THRESHOLD = 3 and STANDARD_PRICE_THRESHOLD =
+    2, placed after CATEGORY with a comment explaining the label bands.
+  - Comparisons updated: the label branch of describe_item now uses p >
+    PREMIUM_PRICE_THRESHOLD and p > STANDARD_PRICE_THRESHOLD.
+
+  Verification:
+  - ruff check --select PLR2004 campuseats/menu.py passes. The other six menu.py
+    findings (C901, RET505, SIM103, N802) are not PLR2004 and are unchanged.
+  - pytest: 26 passed.
+  - I compared describe_item output against HEAD for every menu item, every
+    want/discount combination, and boundary prices (2, 2.01, 3, 3.01 and
+    others). All outputs matched.
+
+  Nothing is committed. The 47 remaining PLR2004 hits are in
+  campuseats/delivery.py, discounts.py, inventory.py, loyalty.py, pricing.py,
+  receipt.py and the test files. I can do those too if you want the whole repo
+  clean.

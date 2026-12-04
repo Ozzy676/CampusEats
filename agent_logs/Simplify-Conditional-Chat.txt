@@ -1,0 +1,132 @@
+
+❯ <ide_opened_file>The user opened the file /Users/ozzy/Developer/CampusEats(So
+  ftwareEngineering)/CampusEats/campuseats/menu.py in the IDE. This may or may
+  not be related to the current task.</ide_opened_file>
+
+❯ Looking at the menu.py file can you find the redundant 'else' branches list
+  them and remove them.
+
+  Read 1 file (ctrl+o to expand)
+
+⏺ The file has 10 else branches, and each one follows a branch that always
+  returns. I'll remove those else keywords and dedent their bodies. I'll leave
+  the elifs alone since you asked about else.
+
+⏺ Write(campuseats/menu.py)
+  ⎿  Added 8 lines, removed 18 lines
+      31                  return round(p * 0.8, 2)
+      32              elif discount == "staff":
+      33                  return round(p * 0.85, 2)
+      34 -            else:                                              
+      35 -                return p                                       
+      36 -        else:                                                  
+      37 -            return 0.0                                         
+      34 +            return p                                           
+      35 +        return 0.0                                             
+      36      elif want == "category":
+      37          if n in CATEGORY:
+      38              return CATEGORY[n]
+      41 -        else:                                                  
+      42 -            return "unknown"                                   
+      39 +        return "unknown"                                       
+      40      elif want == "is_drink":
+      41          if n in CATEGORY:
+      42              if CATEGORY[n] == "drink":
+      43                  return True
+      47 -            else:                                              
+      48 -                return False                                   
+      49 -        else:                                                  
+      44              return False
+      45 +        return False                                           
+      46      elif want == "vat":
+      47          # drinks are zero-rated; food is standard-rated at 20%
+      48          if n in CATEGORY:
+      49              if CATEGORY[n] == "food":
+      50                  return 0.0
+      56 -            else:                                              
+      57 -                return 0.20                                    
+      58 -        else:                                                  
+      51              return 0.20
+      52 +        return 0.20                                            
+      53      elif want == "label":
+      54          if n in MENU:
+      55              p = MENU[n]
+     ...
+      57                  return name.title() + " (premium)"
+      58              elif p > 2:
+      59                  return name.title()
+      67 -            else:                                              
+      68 -                return name.title() + " (value)"               
+      69 -        else:                                                  
+      70 -            return "Unknown item"                              
+      71 -    else:                                                      
+      72 -        return None                                            
+      60 +            return name.title() + " (value)"                   
+      61 +        return "Unknown item"                                  
+      62 +    return None                                                
+      63 
+      64 
+      65  def getPrice(name):
+
+⏺ Next I'll check the diff and confirm the behaviour is unchanged by comparing
+  the original committed version against the new one across all inputs.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ The diff is limited to the 10 else removals. Now I'll run an exhaustive
+  comparison of old and new describe_item, plus the existing test suite.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ The equivalence check found 0 mismatches across 341 cases, and all tests pass.
+  Ruff reports 8 errors, so I'll check whether any of them come from my change
+  or were already there.
+
+  Ran 1 shell command · 1 failed (ctrl+o to expand)
+
+⏺ I removed all 10 else branches in menu.py (campuseats/menu.py). Each one
+  followed a branch that always returns, so the else did nothing. The original
+  line numbers were:
+
+  ┌──────┬───────────────────────────┬─────────────────────────┐
+  │ Line │       else returned       │     Function branch     │
+  ├──────┼───────────────────────────┼─────────────────────────┤
+  │ 34   │ p                         │ price, discount chain   │
+  ├──────┼───────────────────────────┼─────────────────────────┤
+  │ 36   │ 0.0                       │ price, item not on menu │
+  ├──────┼───────────────────────────┼─────────────────────────┤
+  │ 41   │ "unknown"                 │ category                │
+  ├──────┼───────────────────────────┼─────────────────────────┤
+  │ 47   │ False                     │ is_drink, not a drink   │
+  ├──────┼───────────────────────────┼─────────────────────────┤
+  │ 49   │ False                     │ is_drink, not on menu   │
+  ├──────┼───────────────────────────┼─────────────────────────┤
+  │ 56   │ 0.20                      │ vat, not food           │
+  ├──────┼───────────────────────────┼─────────────────────────┤
+  │ 58   │ 0.20                      │ vat, not on menu        │
+  ├──────┼───────────────────────────┼─────────────────────────┤
+  │ 67   │ name.title() + " (value)" │ label, cheap item       │
+  ├──────┼───────────────────────────┼─────────────────────────┤
+  │ 69   │ "Unknown item"            │ label, not on menu      │
+  ├──────┼───────────────────────────┼─────────────────────────┤
+  │ 71   │ None                      │ final fallback          │
+  └──────┴───────────────────────────┴─────────────────────────┘
+
+  Ruff only flagged three of these (41, 47, 56). The other seven sit after a
+  branch that ends in a nested if/else, which its check doesn't see through.
+
+  Verification
+  - An exhaustive comparison of the original and new describe_item, getPrice,
+    is_drink and category_of over 341 input combinations found no differences in
+    values, types or exceptions.
+  - The existing test suite passes.
+  - The diff only touches menu.py. I haven't committed it.
+
+  Left alone
+  - The elifs after returns (lines 32, 38, 63 in the original) follow the same
+    pattern. You asked only about else, so I kept them. Ruff's RET505 now also
+    flags the elif want == "category" line, because its preceding branch returns
+    directly. Converting those elifs to ifs would clear it. Say if you want
+    that done too.
+  - The other ruff errors (C901, SIM103, PLR2004, N802) were already there and I
+    didn't change them.

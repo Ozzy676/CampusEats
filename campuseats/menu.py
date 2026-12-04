@@ -19,6 +19,11 @@ CATEGORY = {
     "salad": "food",
 }
 
+# Label thresholds in GBP: above PREMIUM_PRICE_THRESHOLD is "(premium)", above
+# STANDARD_PRICE_THRESHOLD is unlabelled, and anything at or below it is "(value)".
+PREMIUM_PRICE_THRESHOLD = 3
+STANDARD_PRICE_THRESHOLD = 2
+
 
 def describe_item(name, want="price", discount=None):
     # one function doing many unrelated jobs: price, category, drink check, VAT,
@@ -53,9 +58,9 @@ def describe_item(name, want="price", discount=None):
     elif want == "label":
         if n in MENU:
             p = MENU[n]
-            if p > 3:
+            if p > PREMIUM_PRICE_THRESHOLD:
                 return name.title() + " (premium)"
-            elif p > 2:
+            elif p > STANDARD_PRICE_THRESHOLD:
                 return name.title()
             return name.title() + " (value)"
         return "Unknown item"

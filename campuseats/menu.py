@@ -26,45 +26,59 @@ STANDARD_PRICE_THRESHOLD = 2
 
 
 def describe_item(name, want="price", discount=None):
-    # one function doing many unrelated jobs: price, category, drink check, VAT,
-    # and labelling -- dispatched on a string code
+    """Dispatch on the `want` code to the matching single-purpose helper.
+
+    Returns None for an unrecognised `want` code.
+    """
     n = name.lower()
     if want == "price":
-        if n in MENU:
-            p = MENU[n]
-            if discount == "student":
-                return round(p * 0.8, 2)
-            elif discount == "staff":
-                return round(p * 0.85, 2)
-            return p
-        return 0.0
-    elif want == "category":
-        if n in CATEGORY:
-            return CATEGORY[n]
-        return "unknown"
-    elif want == "is_drink":
-        if n in CATEGORY:
-            if CATEGORY[n] == "drink":
-                return True
-            return False
-        return False
-    elif want == "vat":
-        # drinks are zero-rated; food is standard-rated at 20%
-        if n in CATEGORY:
-            if CATEGORY[n] == "food":
-                return 0.0
-            return 0.20
-        return 0.20
-    elif want == "label":
-        if n in MENU:
-            p = MENU[n]
-            if p > PREMIUM_PRICE_THRESHOLD:
-                return name.title() + " (premium)"
-            elif p > STANDARD_PRICE_THRESHOLD:
-                return name.title()
-            return name.title() + " (value)"
-        return "Unknown item"
+        return _describe_price(n, discount)
+    if want == "category":
+        return _describe_category(n)
+    if want == "is_drink":
+        return _describe_is_drink(n)
+    if want == "vat":
+        return _describe_vat(n)
+    if want == "label":
+        return _describe_label(name, n)
     return None
+
+
+def _describe_price(n, discount):
+    if n not in MENU:
+        return 0.0
+    p = MENU[n]
+    if discount == "student":
+        return round(p * 0.8, 2)
+    if discount == "staff":
+        return round(p * 0.85, 2)
+    return p
+
+
+def _describe_category(n):
+    return CATEGORY.get(n, "unknown")
+
+
+def _describe_is_drink(n):
+    return CATEGORY.get(n) == "drink"
+
+
+def _describe_vat(n):
+    # drinks are zero-rated; food is standard-rated at 20%
+    if CATEGORY.get(n) == "food":
+        return 0.0
+    return 0.20
+
+
+def _describe_label(name, n):
+    if n not in MENU:
+        return "Unknown item"
+    p = MENU[n]
+    if p > PREMIUM_PRICE_THRESHOLD:
+        return name.title() + " (premium)"
+    if p > STANDARD_PRICE_THRESHOLD:
+        return name.title()
+    return name.title() + " (value)"
 
 
 def getPrice(name):

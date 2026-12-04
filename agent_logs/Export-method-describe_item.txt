@@ -1,0 +1,151 @@
+
+❯ <ide_opened_file>The user opened the file /Users/ozzy/Developer/CampusEats(So
+  ftwareEngineering)/CampusEats/before/ruff.txt in the IDE. This may or may not
+  be related to the current task.</ide_opened_file>
+
+❯ Can you extract the method 'describe_item'. Currently it violates SRP. Due to
+  this the complexity is 17 can you please have seperate functions for price,
+  category, drink check, VAT and label, to fix this issue.
+
+  Read 3 files, ran 2 shell commands (ctrl+o to expand)
+
+⏺ The file is campuseats/menu.py. Before editing, I'll check the repo's
+  conventions (agent logs, CI) and get a test baseline.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Baseline is green (26 tests). I'll save a copy of the original menu.py so I
+  can check the refactor against it, then make the edit.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Update(campuseats/menu.py)
+  ⎿  Added 49 lines, removed 35 lines
+      26 
+      27 
+      28  def describe_item(name, want="price", discount=None):
+      29 -    # one function doing many unrelated jobs: price, category, 
+         -drink check, VAT,                                              
+      30 -    # and labelling -- dispatched on a string code             
+      29 +    """Dispatch on the `want` code to the matching single-purpo
+         +se helper.                                                     
+      30 +                                                               
+      31 +    Returns None for an unrecognised `want` code.              
+      32 +    """                                                        
+      33      n = name.lower()
+      34      if want == "price":
+      33 -        if n in MENU:                                          
+      34 -            p = MENU[n]                                        
+      35 -            if discount == "student":                          
+      36 -                return round(p * 0.8, 2)                       
+      37 -            elif discount == "staff":                          
+      38 -                return round(p * 0.85, 2)                      
+      39 -            return p                                           
+      35 +        return _describe_price(n, discount)                    
+      36 +    if want == "category":                                     
+      37 +        return _describe_category(n)                           
+      38 +    if want == "is_drink":                                     
+      39 +        return _describe_is_drink(n)                           
+      40 +    if want == "vat":                                          
+      41 +        return _describe_vat(n)                                
+      42 +    if want == "label":                                        
+      43 +        return _describe_label(name, n)                        
+      44 +    return None                                                
+      45 +                                                               
+      46 +                                                               
+      47 +def _describe_price(n, discount):                              
+      48 +    if n not in MENU:                                          
+      49          return 0.0
+      41 -    elif want == "category":                                   
+      42 -        if n in CATEGORY:                                      
+      43 -            return CATEGORY[n]                                 
+      44 -        return "unknown"                                       
+      45 -    elif want == "is_drink":                                   
+      46 -        if n in CATEGORY:                                      
+      47 -            if CATEGORY[n] == "drink":                         
+      48 -                return True                                    
+      49 -            return False                                       
+      50 -        return False                                           
+      51 -    elif want == "vat":                                        
+      52 -        # drinks are zero-rated; food is standard-rated at 20% 
+      53 -        if n in CATEGORY:                                      
+      54 -            if CATEGORY[n] == "food":                          
+      55 -                return 0.0                                     
+      56 -            return 0.20                                        
+      57 -        return 0.20                                            
+      58 -    elif want == "label":                                      
+      59 -        if n in MENU:                                          
+      60 -            p = MENU[n]                                        
+      61 -            if p > PREMIUM_PRICE_THRESHOLD:                    
+      62 -                return name.title() + " (premium)"             
+      63 -            elif p > STANDARD_PRICE_THRESHOLD:                 
+      64 -                return name.title()                            
+      65 -            return name.title() + " (value)"                   
+      50 +    p = MENU[n]                                                
+      51 +    if discount == "student":                                  
+      52 +        return round(p * 0.8, 2)                               
+      53 +    if discount == "staff":                                    
+      54 +        return round(p * 0.85, 2)                              
+      55 +    return p                                                   
+      56 +                                                               
+      57 +                                                               
+      58 +def _describe_category(n):                                     
+      59 +    return CATEGORY.get(n, "unknown")                          
+      60 +                                                               
+      61 +                                                               
+      62 +def _describe_is_drink(n):                                     
+      63 +    return CATEGORY.get(n) == "drink"                          
+      64 +                                                               
+      65 +                                                               
+      66 +def _describe_vat(n):                                          
+      67 +    # drinks are zero-rated; food is standard-rated at 20%     
+      68 +    if CATEGORY.get(n) == "food":                              
+      69 +        return 0.0                                             
+      70 +    return 0.20                                                
+      71 +                                                               
+      72 +                                                               
+      73 +def _describe_label(name, n):                                  
+      74 +    if n not in MENU:                                          
+      75          return "Unknown item"
+      67 -    return None                                                
+      76 +    p = MENU[n]                                                
+      77 +    if p > PREMIUM_PRICE_THRESHOLD:                            
+      78 +        return name.title() + " (premium)"                     
+      79 +    if p > STANDARD_PRICE_THRESHOLD:                           
+      80 +        return name.title()                                    
+      81 +    return name.title() + " (value)"                           
+      82 
+      83 
+      84  def getPrice(name):
+
+⏺ Now I'll verify: tests, complexity, lint, and an exhaustive equivalence check
+  against the original module.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ describe_item is now a thin dispatcher, and the five jobs live in their own
+  functions in campuseats/menu.py. Its complexity dropped from 17 to 6, and
+  every helper is 4 or lower.
+
+  - describe_item keeps the same signature and dispatches on want: price,
+    category, is_drink, vat, label. It returns None for an unknown code, as
+    before.
+  - Helpers: _describe_price, _describe_category, _describe_is_drink,
+    _describe_vat, _describe_label.
+
+  I kept describe_item public and the helpers private, so getPrice, is_drink,
+  category_of and the existing tests work unchanged. The lookups now use
+  CATEGORY.get(...), and the early returns replace the nested if/else chains.
+
+  Verification:
+  - Tests: all 26 pass.
+  - Equivalence: I compared the new module against a saved copy of the original
+    across 757 input combinations (every menu name, mixed case, unknown names,
+    every want code, several discount values). The outputs and types all
+    matched.
+  - Ruff: the C901, RET505, SIM103 and PLR2004 warnings from before/ruff.txt are
+    gone. The only remaining warning in menu.py is N802 on getPrice, which is a
+    public name the tests import, so I left it alone.
+
+  I haven't committed anything. Let me know if you want a commit, or a test for
+  each helper.

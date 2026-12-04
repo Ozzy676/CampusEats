@@ -31,32 +31,25 @@ def describe_item(name, want="price", discount=None):
                 return round(p * 0.8, 2)
             elif discount == "staff":
                 return round(p * 0.85, 2)
-            else:
-                return p
-        else:
-            return 0.0
+            return p
+        return 0.0
     elif want == "category":
         if n in CATEGORY:
             return CATEGORY[n]
-        else:
-            return "unknown"
+        return "unknown"
     elif want == "is_drink":
         if n in CATEGORY:
             if CATEGORY[n] == "drink":
                 return True
-            else:
-                return False
-        else:
             return False
+        return False
     elif want == "vat":
         # drinks are zero-rated; food is standard-rated at 20%
         if n in CATEGORY:
             if CATEGORY[n] == "food":
                 return 0.0
-            else:
-                return 0.20
-        else:
             return 0.20
+        return 0.20
     elif want == "label":
         if n in MENU:
             p = MENU[n]
@@ -64,12 +57,9 @@ def describe_item(name, want="price", discount=None):
                 return name.title() + " (premium)"
             elif p > 2:
                 return name.title()
-            else:
-                return name.title() + " (value)"
-        else:
-            return "Unknown item"
-    else:
-        return None
+            return name.title() + " (value)"
+        return "Unknown item"
+    return None
 
 
 def getPrice(name):
